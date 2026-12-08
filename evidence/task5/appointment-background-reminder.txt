@@ -1,0 +1,16 @@
+> medislot-backend@1.0.0 start
+> node server.js
+
+MongoDB connected: ac-gyrwik3-shard-00-00.j4xhvqg.mongodb.net/medislot
+MediSlot backend running on http://localhost:5000
+[GET] /api/v1/doctors 200 79ms
+[GET] /api/v1/doctors 200 1ms
+[GET] /api/v1/doctors 200 0ms
+[PATCH] /api/v1/doctors/6b17cce29f8bfd8ce16c21a2 200 143ms
+[GET] /api/v1/doctors 200 46ms
+[GET] /api/v1/doctors 200 1ms
+[PATCH] /api/v1/doctors/6b17cce29f8bfd8ce16c21a2 200 70ms
+[GET] /api/v1/doctors 200 21ms
+[REMINDER] start | 15:01:33
+[POST] /api/v1/appointments 201 107ms
+[REMINDER] done | 15:01:35 | Your MediSlot appointment MS17967222934612300 is booked with Dr. Aarav Shah on 28/12/2026 at 10:30.

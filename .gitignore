@@ -1,0 +1,19 @@
+# Dependencies & Build Outputs
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+dist-ssr/
+
+# Environment Variables (never commit real .env files)
+.env
+**/.env
+*.local
+
+# Logs & OS Files
+*.log
+npm-debug.log*
+.DS_Store
+
+# Exam Question Paper PDF
+Set- B.pdf
