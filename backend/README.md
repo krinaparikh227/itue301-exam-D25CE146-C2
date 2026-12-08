@@ -50,11 +50,13 @@ Express.js + MongoDB (Mongoose) backend for the MediSlot Clinic Appointment Book
 | POST | `/api/v1/auth/register` | Public | Register a patient (`bcryptjs` hash, role always `patient`) |
 | POST | `/api/v1/auth/login` | Public | Authenticate user and issue `1h` JWT `{ id, role }` |
 | GET | `/api/v1/doctors` | Public | List doctors with `node-cache` (`doctors:all`, 60s TTL, `X-Cache` header) |
-| PATCH | `/api/v1/doctors/:id` | Doctor | Toggle/update `isAvailable` and invalidate `doctors:all` cache |
+| PATCH | `/api/v1/doctors/:id` | Doctor / Admin | Toggle/update `isAvailable` and invalidate `doctors:all` cache |
 | POST | `/api/v1/appointments` | Patient | Book appointment (atomic `SlotLock` transaction, server fee, emits `appointment-booked`) |
 | GET | `/api/v1/appointments/my` | Patient | List logged-in patient appointments (populated doctor, newest first) |
+| GET | `/api/v1/appointments/doctor` | Doctor | List appointments assigned to logged-in doctor |
 | PATCH | `/api/v1/appointments/:id/cancel` | Patient (Owner) | Cancel a `booked` appointment and release `SlotLock` (`403` if not owner) |
 | PATCH | `/api/v1/appointments/:id/status` | Doctor (Owner) | Advance status sequentially (`booked` → `checked-in` → `in-consultation` → `completed`) |
+| GET | `/api/v1/admin/overview` | Admin | Clinic-wide overview of users, doctors, and appointments |
 
 ## Authentication Instructions
 

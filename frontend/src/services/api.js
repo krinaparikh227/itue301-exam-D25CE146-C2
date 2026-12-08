@@ -72,10 +72,27 @@ export async function fetchDoctors() {
   return payload?.data || payload?.doctors || [];
 }
 
+export async function updateDoctorAvailability(doctorId, isAvailable, token) {
+  const payload = await apiRequest(`/doctors/${doctorId}`, {
+    method: 'PATCH',
+    body: typeof isAvailable === 'boolean' ? { isAvailable } : {},
+    token,
+  });
+  return payload?.data || payload;
+}
+
 export async function fetchMyAppointments(token) {
   const payload = await apiRequest('/appointments/my', { token });
   if (Array.isArray(payload)) return payload;
   return payload?.data || payload?.appointments || [];
+}
+
+export async function fetchDoctorAppointments(token) {
+  const payload = await apiRequest('/appointments/doctor', { token });
+  return {
+    doctor: payload?.doctor || null,
+    appointments: Array.isArray(payload?.data) ? payload.data : [],
+  };
 }
 
 export async function createAppointment(appointmentData, token) {
@@ -93,4 +110,18 @@ export async function cancelAppointment(appointmentId, token) {
     token,
   });
   return payload?.data || payload?.appointment || payload;
+}
+
+export async function updateAppointmentStatus(appointmentId, status, token) {
+  const payload = await apiRequest(`/appointments/${appointmentId}/status`, {
+    method: 'PATCH',
+    body: status ? { status } : {},
+    token,
+  });
+  return payload?.data || payload?.appointment || payload;
+}
+
+export async function fetchAdminOverview(token) {
+  const payload = await apiRequest('/admin/overview', { token });
+  return payload?.data || { users: [], doctors: [], appointments: [] };
 }

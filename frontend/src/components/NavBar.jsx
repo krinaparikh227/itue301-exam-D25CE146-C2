@@ -6,6 +6,7 @@ import {
   LogIn,
   LogOut,
   Menu,
+  Shield,
   ShieldCheck,
   Stethoscope,
   UserRound,
@@ -13,12 +14,27 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
-const NAV_ITEMS = [
-  { to: '/', label: 'Home / Login', icon: LogIn },
-  { to: '/book', label: 'Book Appointment', icon: CalendarPlus },
-  { to: '/my-appointments', label: 'My Appointments', icon: ClipboardList },
-  { to: '/doctor', label: 'Doctor Panel', icon: Stethoscope },
-];
+const ROLE_NAV_ITEMS = {
+  guest: [
+    { to: '/', label: 'Home / Login', icon: LogIn },
+    { to: '/book', label: 'Book Appointment', icon: CalendarPlus },
+    { to: '/my-appointments', label: 'My Appointments', icon: ClipboardList },
+    { to: '/doctor', label: 'Doctor Panel', icon: Stethoscope },
+  ],
+  patient: [
+    { to: '/', label: 'Home / Login', icon: LogIn },
+    { to: '/book', label: 'Book Appointment', icon: CalendarPlus },
+    { to: '/my-appointments', label: 'My Appointments', icon: ClipboardList },
+  ],
+  doctor: [
+    { to: '/', label: 'Home / Login', icon: LogIn },
+    { to: '/doctor', label: 'Doctor Panel', icon: Stethoscope },
+  ],
+  admin: [
+    { to: '/', label: 'Home / Login', icon: LogIn },
+    { to: '/admin', label: 'Admin Panel', icon: Shield },
+  ],
+};
 
 const ROLE_BADGE_CLASSES = {
   patient: 'bg-sky-100 text-sky-800',
@@ -39,6 +55,9 @@ export default function NavBar() {
   };
 
   const displayName = user?.name || user?.email || 'Clinic User';
+  const navItems = token
+    ? ROLE_NAV_ITEMS[role] || ROLE_NAV_ITEMS.patient
+    : ROLE_NAV_ITEMS.guest;
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-md">
@@ -65,7 +84,7 @@ export default function NavBar() {
           aria-label="Primary Navigation"
           className="hidden items-center gap-1 md:flex"
         >
-          {NAV_ITEMS.map(({ to, label, icon: Icon }) => {
+          {navItems.map(({ to, label, icon: Icon }) => {
             const isActive = location.pathname === to;
             return (
               <Link
@@ -90,6 +109,8 @@ export default function NavBar() {
               <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5">
                 {role === 'doctor' ? (
                   <ShieldCheck className="h-4 w-4 text-teal-600" />
+                ) : role === 'admin' ? (
+                  <Shield className="h-4 w-4 text-indigo-600" />
                 ) : (
                   <UserRound className="h-4 w-4 text-sky-600" />
                 )}
@@ -144,7 +165,7 @@ export default function NavBar() {
       {mobileMenuOpen && (
         <div className="border-t border-slate-200 bg-white px-4 py-3 md:hidden">
           <nav aria-label="Mobile Navigation" className="flex flex-col gap-1">
-            {NAV_ITEMS.map(({ to, label, icon: Icon }) => {
+            {navItems.map(({ to, label, icon: Icon }) => {
               const isActive = location.pathname === to;
               return (
                 <Link

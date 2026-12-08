@@ -5,6 +5,7 @@ const express = require('express');
 const connectDB = require('./config/db');
 const { errorHandler, notFoundHandler } = require('./middleware/errorHandler');
 const requestLogger = require('./middleware/requestLogger');
+const adminRoutes = require('./routes/adminRoutes');
 const appointmentRoutes = require('./routes/appointmentRoutes');
 const authRoutes = require('./routes/authRoutes');
 const doctorRoutes = require('./routes/doctorRoutes');
@@ -48,6 +49,7 @@ function createApp() {
   app.use('/api/v1/auth', authRoutes);
   app.use('/api/v1/doctors', doctorRoutes);
   app.use('/api/v1/appointments', appointmentRoutes);
+  app.use('/api/v1/admin', adminRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

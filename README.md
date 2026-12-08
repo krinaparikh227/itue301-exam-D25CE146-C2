@@ -141,10 +141,10 @@ npm run seed
 | Before Lazy Loading | 321.32 kB (gzip: 96.82 kB) | None (bundled in main JS) |
 | After Lazy Loading | 318.93 kB (gzip: 96.99 kB) | `DoctorPanel-CLo3_sup.js` — 5.59 kB (gzip: 1.91 kB) |
 
-- **Actual Main JS Bundle Reduction (Task 2):** `2.39 kB` (`321.32 kB` → `318.93 kB`, ~`0.74%` reduction in main bundle, with the `5.59 kB` `DoctorPanel` chunk deferred until `/doctor` is opened). *(After later adding live login/register API integration to `LoginPage.jsx`, the final main bundle is `index-D0HTszVO.js` `322.13 kB` and lazy chunk `DoctorPanel-Ctterdto.js` `5.59 kB`.)*
+- **Actual Main JS Bundle Reduction (Task 2):** `2.39 kB` (`321.32 kB` → `318.93 kB`, ~`0.74%` reduction in main bundle, with the `5.59 kB` `DoctorPanel` chunk deferred until `/doctor` is opened). *(After adding live role-based login, interactive `DoctorPanel`, and lazy-loaded `AdminPanel`, the final main bundle is `index-fJwjDG3b.js` `326.36 kB`, with lazy chunks `DoctorPanel-DEPYdNe3.js` `9.82 kB` and `AdminPanel-DVOHBvIx.js` `8.09 kB`.)*
 - **Other Generated Assets:**
   - `dist/index.html` — `0.65 kB` (`gzip: 0.40 kB`)
-  - `dist/assets/index-CKqj8ANP.css` — `34.35 kB` (`gzip: 6.98 kB`)
+  - `dist/assets/index-DGyohMgh.css` — `36.48 kB` (`gzip: 7.28 kB`)
 
 ### Manual Slow 3G Network Verification Steps
 

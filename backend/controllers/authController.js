@@ -1,6 +1,7 @@
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const { USER_ROLES } = require('../utils/constants');
 
 async function register(req, res, next) {
   try {
@@ -59,12 +60,19 @@ async function register(req, res, next) {
 
 async function login(req, res, next) {
   try {
-    const { email, password } = req.body || {};
+    const { email, password, role } = req.body || {};
 
     if (!email || !password) {
       return res.status(400).json({
         success: false,
         message: 'Email and password are required.',
+      });
+    }
+
+    if (role !== undefined && !USER_ROLES.includes(role)) {
+      return res.status(400).json({
+        success: false,
+        message: `Role must be one of: ${USER_ROLES.join(', ')}.`,
       });
     }
 
@@ -88,6 +96,13 @@ async function login(req, res, next) {
       return res.status(401).json({
         success: false,
         message: 'Invalid email or password.',
+      });
+    }
+
+    if (role !== undefined && user.role !== role) {
+      return res.status(403).json({
+        success: false,
+        message: `This account is registered as '${user.role}', not '${role}'.`,
       });
     }
 

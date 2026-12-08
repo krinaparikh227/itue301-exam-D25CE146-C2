@@ -216,6 +216,45 @@ async function getMyAppointments(req, res, next) {
   }
 }
 
+async function getDoctorAppointments(req, res, next) {
+  try {
+    const doctorUser = await User.findById(req.user.id).lean();
+    let doctor = await Doctor.findOne({ userId: req.user.id }).lean();
+
+    if (!doctor && doctorUser?.name) {
+      doctor = await Doctor.findOne({
+        name: new RegExp(`^${doctorUser.name.trim()}$`, 'i'),
+      }).lean();
+    }
+
+    if (!doctor) {
+      return res.status(404).json({
+        success: false,
+        message: 'Doctor profile linked to this account was not found.',
+      });
+    }
+
+    const appointments = await Appointment.find({ doctorId: doctor._id })
+      .populate('patientId', 'name email phone')
+      .sort({ date: 1, timeSlot: 1 })
+      .lean();
+
+    return res.status(200).json({
+      success: true,
+      doctor: {
+        _id: doctor._id,
+        name: doctor.name,
+        specialization: doctor.specialization,
+        consultationFee: doctor.consultationFee,
+        isAvailable: doctor.isAvailable,
+      },
+      data: appointments,
+    });
+  } catch (err) {
+    return next(err);
+  }
+}
+
 async function cancelAppointment(req, res, next) {
   try {
     const { id } = req.params;
@@ -364,6 +403,7 @@ async function updateAppointmentStatus(req, res, next) {
 module.exports = {
   createAppointment,
   getMyAppointments,
+  getDoctorAppointments,
   cancelAppointment,
   updateAppointmentStatus,
 };

@@ -13,6 +13,7 @@ import {
   LogIn,
   Mail,
   Phone,
+  Shield,
   ShieldCheck,
   Stethoscope,
   UserPlus,
@@ -24,6 +25,36 @@ import { loginUser, registerUser } from '../services/api';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_PATTERN = /^\d{10}$/;
+
+const ROLE_OPTIONS = [
+  {
+    value: 'patient',
+    label: 'Patient',
+    icon: UserRound,
+    activeClass: 'border-sky-600 bg-sky-50 text-sky-700 shadow-2xs',
+    demoEmail: 'patient@medislot.in',
+    demoPass: 'PatientPass123',
+    description: 'Book consultations, track visits & cancel bookings',
+  },
+  {
+    value: 'doctor',
+    label: 'Doctor',
+    icon: Stethoscope,
+    activeClass: 'border-teal-600 bg-teal-50 text-teal-700 shadow-2xs',
+    demoEmail: 'aarav@medislot.in',
+    demoPass: 'DoctorPass123',
+    description: 'Manage patient queue statuses & OPD availability',
+  },
+  {
+    value: 'admin',
+    label: 'Admin',
+    icon: Shield,
+    activeClass: 'border-indigo-600 bg-indigo-50 text-indigo-700 shadow-2xs',
+    demoEmail: 'admin@medislot.in',
+    demoPass: 'AdminPass123',
+    description: 'Oversee clinic users, doctors & all appointments',
+  },
+];
 
 const CLINIC_HIGHLIGHTS = [
   {
@@ -52,6 +83,7 @@ export default function LoginPage() {
   const location = useLocation();
 
   const [mode, setMode] = useState('login');
+  const [selectedRole, setSelectedRole] = useState('patient');
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
@@ -63,11 +95,21 @@ export default function LoginPage() {
   const [formError, setFormError] = useState('');
   const [registerSuccess, setRegisterSuccess] = useState('');
 
+  const activeRoleOption =
+    ROLE_OPTIONS.find((opt) => opt.value === selectedRole) || ROLE_OPTIONS[0];
+
   const switchMode = (nextMode) => {
     setMode(nextMode);
     setFieldErrors({});
     setFormError('');
     setRegisterSuccess('');
+  };
+
+  const handleFillDemo = () => {
+    setEmail(activeRoleOption.demoEmail);
+    setPassword(activeRoleOption.demoPass);
+    setFieldErrors({});
+    setFormError('');
   };
 
   const validateForm = () => {
@@ -125,9 +167,10 @@ export default function LoginPage() {
         });
 
         setMode('login');
+        setSelectedRole('patient');
         setPassword('');
         setRegisterSuccess(
-          'Registration successful! Please sign in with your email and password.',
+          'Patient account created! Please sign in with your email and password.',
         );
         return;
       }
@@ -135,6 +178,7 @@ export default function LoginPage() {
       const payload = await loginUser({
         email: email.trim().toLowerCase(),
         password,
+        role: selectedRole,
       });
 
       const resolvedRole = payload.role || payload.user?.role;
@@ -154,7 +198,7 @@ export default function LoginPage() {
         resolvedRole === 'doctor'
           ? '/doctor'
           : resolvedRole === 'admin'
-            ? '/my-appointments'
+            ? '/admin'
             : '/book';
 
       navigate(defaultDestination, { replace: true });
@@ -246,45 +290,55 @@ export default function LoginPage() {
                 </button>
               </div>
               <div className="mt-3 flex flex-wrap gap-2">
-                <Link
-                  to="/book"
-                  className="inline-flex items-center gap-1 rounded-lg bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-sky-700"
-                >
-                  <span>Book Appointment</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
-                <Link
-                  to="/my-appointments"
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                >
-                  <span>My Appointments</span>
-                </Link>
+                {role === 'patient' && (
+                  <>
+                    <Link
+                      to="/book"
+                      className="inline-flex items-center gap-1 rounded-lg bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-sky-700"
+                    >
+                      <span>Book Appointment</span>
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
+                    <Link
+                      to="/my-appointments"
+                      className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                    >
+                      <span>My Appointments</span>
+                    </Link>
+                  </>
+                )}
                 {role === 'doctor' && (
                   <Link
                     to="/doctor"
                     className="inline-flex items-center gap-1 rounded-lg border border-teal-300 bg-teal-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-teal-700"
                   >
-                    <span>Doctor Panel</span>
+                    <span>Open Doctor Panel</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                )}
+                {role === 'admin' && (
+                  <Link
+                    to="/admin"
+                    className="inline-flex items-center gap-1 rounded-lg border border-indigo-300 bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
+                  >
+                    <span>Open Admin Panel</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
                 )}
               </div>
-              {role === 'admin' && (
-                <p className="mt-2.5 text-[11px] font-medium text-indigo-800">
-                  Admin role active — administrative console is reserved for
-                  future clinic management features.
-                </p>
-              )}
             </div>
           )}
 
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-xl font-bold tracking-tight text-slate-900">
-                {mode === 'login' ? 'Sign in to MediSlot' : 'Create Patient Account'}
+                {mode === 'login'
+                  ? 'Sign in to MediSlot'
+                  : 'Create Patient Account'}
               </h2>
               <p className="mt-1 text-sm text-slate-600">
                 {mode === 'login'
-                  ? 'Sign in with your clinic account to book or manage visits.'
+                  ? 'Choose your role and sign in to access your dedicated portal.'
                   : 'Register as a patient to book morning clinic slots.'}
               </p>
             </div>
@@ -336,6 +390,58 @@ export default function LoginPage() {
           )}
 
           <form onSubmit={handleSubmit} noValidate className="mt-5 space-y-4">
+            {mode === 'login' ? (
+              <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-3.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-slate-700">
+                    Sign In Role
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleFillDemo}
+                    className="cursor-pointer rounded-md border border-sky-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-sky-700 transition-colors hover:bg-sky-50"
+                  >
+                    Fill Demo Credentials
+                  </button>
+                </div>
+
+                <div className="mt-2 grid grid-cols-3 gap-2">
+                  {ROLE_OPTIONS.map(
+                    ({ value, label, icon: RoleIcon, activeClass }) => (
+                      <button
+                        key={value}
+                        type="button"
+                        onClick={() => {
+                          setSelectedRole(value);
+                          setFormError('');
+                        }}
+                        className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition-all ${
+                          selectedRole === value
+                            ? activeClass
+                            : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-100/70'
+                        }`}
+                      >
+                        <RoleIcon className="h-3.5 w-3.5" />
+                        <span>{label}</span>
+                      </button>
+                    ),
+                  )}
+                </div>
+
+                <div className="mt-2.5 flex flex-wrap items-center justify-between gap-1 text-[11px] text-slate-500">
+                  <span>{activeRoleOption.description}</span>
+                  <span className="font-mono text-slate-700">
+                    {activeRoleOption.demoEmail}
+                  </span>
+                </div>
+              </div>
+            ) : (
+              <div className="rounded-xl border border-sky-200 bg-sky-50/70 px-3.5 py-2.5 text-xs font-medium text-sky-800">
+                New accounts are registered with the{' '}
+                <span className="font-semibold">Patient</span> role.
+              </div>
+            )}
+
             {mode === 'register' && (
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
@@ -431,7 +537,7 @@ export default function LoginPage() {
                       setFieldErrors((prev) => ({ ...prev, email: '' }));
                     }
                   }}
-                  placeholder="name@medislot.in"
+                  placeholder={activeRoleOption.demoEmail}
                   className={`w-full rounded-xl border bg-white py-2.5 pr-3.5 pl-10 text-sm text-slate-900 placeholder:text-slate-400 focus:ring-2 focus:outline-none ${
                     fieldErrors.email
                       ? 'border-red-300 focus:border-red-500 focus:ring-red-100'
@@ -511,7 +617,7 @@ export default function LoginPage() {
               ) : mode === 'login' ? (
                 <>
                   <LogIn className="h-4 w-4" />
-                  <span>Sign In</span>
+                  <span>Sign In as {activeRoleOption.label}</span>
                 </>
               ) : (
                 <>

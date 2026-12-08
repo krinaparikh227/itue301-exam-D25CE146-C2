@@ -52,7 +52,41 @@ const SEED_DOCTORS = [
 async function seedDoctors() {
   await connectDB();
 
-  const doctorPasswordHash = await bcrypt.hash('DoctorPass123', 10);
+  const [doctorPasswordHash, patientPasswordHash, adminPasswordHash] =
+    await Promise.all([
+      bcrypt.hash('DoctorPass123', 10),
+      bcrypt.hash('PatientPass123', 10),
+      bcrypt.hash('AdminPass123', 10),
+    ]);
+
+  // Seed demo Patient and Admin accounts idempotently
+  await User.findOneAndUpdate(
+    { email: 'patient@medislot.in' },
+    {
+      $setOnInsert: {
+        name: 'Asha Patel',
+        email: 'patient@medislot.in',
+        password: patientPasswordHash,
+        phone: '9876543210',
+        role: 'patient',
+      },
+    },
+    { upsert: true, new: true, runValidators: true },
+  );
+
+  await User.findOneAndUpdate(
+    { email: 'admin@medislot.in' },
+    {
+      $setOnInsert: {
+        name: 'Clinic Administrator',
+        email: 'admin@medislot.in',
+        password: adminPasswordHash,
+        phone: '9876543299',
+        role: 'admin',
+      },
+    },
+    { upsert: true, new: true, runValidators: true },
+  );
 
   for (const item of SEED_DOCTORS) {
     const doctorUser = await User.findOneAndUpdate(
@@ -84,6 +118,10 @@ async function seedDoctors() {
 
   const totalDoctors = await Doctor.countDocuments();
   console.log(`Seed complete. Total doctors in database: ${totalDoctors}`);
+  console.log('Seeded login accounts:');
+  console.log('  Patient -> patient@medislot.in / PatientPass123');
+  console.log('  Doctor  -> aarav@medislot.in / DoctorPass123');
+  console.log('  Admin   -> admin@medislot.in / AdminPass123');
 
   if (totalDoctors < 3) {
     throw new Error('Expected at least 3 doctors in database after seeding.');

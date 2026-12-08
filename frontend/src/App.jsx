@@ -9,13 +9,14 @@ import LoginPage from './pages/LoginPage';
 import MyAppointmentsPage from './pages/MyAppointmentsPage';
 
 const DoctorPanel = lazy(() => import('./pages/DoctorPanel'));
+const AdminPanel = lazy(() => import('./pages/AdminPanel'));
 
-function DoctorPanelFallback() {
+function LazyFallback({ message }) {
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-1 items-center justify-center px-4 py-12">
       <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-6 py-4 text-sm font-semibold text-slate-700 shadow-xs">
         <Loader2 className="h-5 w-5 animate-spin text-teal-600" />
-        <span>Loading doctor tools…</span>
+        <span>{message}</span>
       </div>
     </div>
   );
@@ -33,7 +34,7 @@ export default function App() {
               <Route
                 path="/book"
                 element={
-                  <ProtectedRoute>
+                  <ProtectedRoute allowedRoles={['patient']}>
                     <BookAppointmentPage />
                   </ProtectedRoute>
                 }
@@ -41,7 +42,7 @@ export default function App() {
               <Route
                 path="/my-appointments"
                 element={
-                  <ProtectedRoute>
+                  <ProtectedRoute allowedRoles={['patient']}>
                     <MyAppointmentsPage />
                   </ProtectedRoute>
                 }
@@ -53,8 +54,22 @@ export default function App() {
                     allowedRoles={['doctor']}
                     redirectTo="/my-appointments"
                   >
-                    <Suspense fallback={<DoctorPanelFallback />}>
+                    <Suspense
+                      fallback={<LazyFallback message="Loading doctor tools…" />}
+                    >
                       <DoctorPanel />
+                    </Suspense>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/admin"
+                element={
+                  <ProtectedRoute allowedRoles={['admin']}>
+                    <Suspense
+                      fallback={<LazyFallback message="Loading admin console…" />}
+                    >
+                      <AdminPanel />
                     </Suspense>
                   </ProtectedRoute>
                 }
