@@ -15,6 +15,5 @@ dist-ssr/
 npm-debug.log*
 .DS_Store
 
-# Exam Question Paper & Generated Report PDF
+# Exam Question Paper
 Set- B.pdf
-*_SetB_Report.pdf
